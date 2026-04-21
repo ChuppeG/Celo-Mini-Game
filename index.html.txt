@@ -24,8 +24,62 @@
     </div>
 
     <script>
-        const contractAddress = "PASTE_YOUR_CONTRACT_ADDRESS_HERE";
-        const abi = [ "function payToPlay() public payable" ];
+        const contractAddress = "0x7839B3e78aD2e9c3cCDC6EC3c9d374eC7664acEa";
+        const abi = [ [
+	{
+		"inputs": [],
+		"name": "payToPlay",
+		"outputs": [],
+		"stateMutability": "payable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_newFeeInWei",
+				"type": "uint256"
+			}
+		],
+		"name": "updateFee",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "withdraw",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "fee",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "owner",
+		"outputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+] ];
         let score = 0;
 
         // MINIPAY TWEAK: Hide button if already in MiniPay
@@ -37,20 +91,31 @@
         };
 
         async function payAndPlay() {
-            const provider = new ethers.providers.Web3Provider(window.ethereum);
-            await provider.send("eth_requestAccounts", []);
-            const signer = provider.getSigner();
-            const contract = new ethers.Contract(contractAddress, abi, signer);
+    try {
+        // 1. Connect to MiniPay/MetaMask
+        const provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        const signer = provider.getSigner();
 
-            try {
-                const tx = await contract.payToPlay({ value: ethers.utils.parseEther("0.1") });
-                await tx.wait();
-                alert("Payment Successful! Start Jumping!");
-                startGame();
-            } catch (err) {
-                alert("Payment failed or cancelled");
-            }
-        }
+        // 2. Connect to your Contract
+        const contract = new ethers.Contract(contractAddress, abi, signer);
+
+        // 3. Trigger Payment (Asking for 0.1 CELO)
+        console.log("Requesting payment...");
+        const tx = await contract.payToPlay({ 
+            value: ethers.utils.parseEther("0.1") 
+        });
+
+        // 4. Wait for the blockchain to finish the transaction
+        await tx.wait();
+
+        alert("Success! The Meme is ready!");
+        startGame(); // This function shows the game
+    } catch (error) {
+        console.error(error);
+        alert("Transaction failed. Make sure you have CELO!");
+    }
+}
 
         function startGame() {
             document.getElementById('connectBtn').style.display = 'none';
