@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Meme High Shot</title>
+    <script src="https://cdn.ethers.io/lib/ethers-5.2.umd.min.js"></script>
+    <style>
+        body { text-align: center; font-family: sans-serif; background: #f0f0f0; }
+        #game-area { display: none; }
+        .meme { font-size: 100px; cursor: pointer; transition: 0.1s; }
+        .meme:active { transform: scale(0.9); }
+        #connectBtn { padding: 15px 30px; font-size: 20px; background: #35d07f; color: white; border: none; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 Meme High Shot</h1>
+    
+    <!-- This button hides automatically in MiniPay -->
+    <button id="connectBtn" onclick="payAndPlay()">PAY 0.1 CELO TO PLAY</button>
+
+    <div id="game-area">
+        <h2>Score: <span id="score">0</span></h2>
+        <div class="meme" onclick="addPoint()">🐸</div>
+    </div>
+
+    <script>
+        const contractAddress = "PASTE_YOUR_CONTRACT_ADDRESS_HERE";
+        const abi = [ "function payToPlay() public payable" ];
+        let score = 0;
+
+        // MINIPAY TWEAK: Hide button if already in MiniPay
+        window.onload = function() {
+            if (window.ethereum && window.ethereum.isMiniPay) {
+                // In MiniPay, we might hide the connect button or change text
+                console.log("Running in MiniPay");
+            }
+        };
+
+        async function payAndPlay() {
+            const provider = new ethers.providers.Web3Provider(window.ethereum);
+            await provider.send("eth_requestAccounts", []);
+            const signer = provider.getSigner();
+            const contract = new ethers.Contract(contractAddress, abi, signer);
+
+            try {
+                const tx = await contract.payToPlay({ value: ethers.utils.parseEther("0.1") });
+                await tx.wait();
+                alert("Payment Successful! Start Jumping!");
+                startGame();
+            } catch (err) {
+                alert("Payment failed or cancelled");
+            }
+        }
+
+        function startGame() {
+            document.getElementById('connectBtn').style.display = 'none';
+            document.getElementById('game-area').style.display = 'block';
+        }
+
+        function addPoint() {
+            score++;
+            document.getElementById('score').innerText = score;
+        }
+    </script>
+</body>
+</html>
